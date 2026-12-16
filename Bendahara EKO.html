@@ -1,0 +1,188 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<title>Web Bendahara</title>
+<meta name="claude:search" content="Buku kas online untuk bendahara. Mencatat pemasukan dan pengeluaran, menampilkan saldo dan riwayat transaksi. Semua orang yang membuka tautan bisa melihat data yang sama secara langsung; hanya pengelola yang bisa menambah atau menghapus. Tampilan bersih, mirip buku kas atau catatan keuangan organisasi, kas RT, atau iuran.">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<style>
+:root{--bg:#EEF5FC;--card:#fff;--tx:#0B1F3A;--mut:#5A6F8A;--line:#D3E3F4;--in:#16794c;--out:#b3361f;--acc:#0B2A5B;--accfg:#fff;
+box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0A1628;--card:#11223D;--tx:#E6F0FB;--mut:#8FA7C4;--line:#1F3556;--in:#5fcf98;--out:#ff8a73;--acc:#8EC5F5;--accfg:#0A1628;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0A1628;--card:#11223D;--tx:#E6F0FB;--mut:#8FA7C4;--line:#1F3556;--in:#5fcf98;--out:#ff8a73;--acc:#8EC5F5;--accfg:#0A1628;color-scheme:dark}
+*{box-sizing:border-box}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:16px/1.5 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:820px;margin:0 auto;padding:20px 16px 48px}
+h1{font-size:22px;margin:0 0 2px}
+.sub{color:var(--mut);font-size:14px;margin:0 0 18px}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin-bottom:18px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:12px 14px}
+.card small{color:var(--mut);display:block;font-size:12px}
+.card b{font-size:18px;word-break:break-word}
+.card.saldo b{color:var(--acc)}
+.in{color:var(--in)}.out{color:var(--out)}
+form{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:14px;margin-bottom:18px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+form h2{grid-column:1/-1;font-size:16px;margin:0}
+label{font-size:13px;color:var(--mut);display:flex;flex-direction:column;gap:4px}
+.full{grid-column:1/-1}
+input,select,button{font:inherit;color:inherit}
+input,select{padding:9px 10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);width:100%}
+button{cursor:pointer;border:0;border-radius:8px;padding:10px 14px;background:var(--acc);color:var(--accfg);font-weight:600}
+button:disabled{opacity:.5}
+.del{background:none;color:var(--mut);padding:4px 8px;font-weight:400}
+.note{font-size:13px;color:var(--mut);background:var(--card);border:1px dashed var(--line);border-radius:10px;padding:10px 12px;margin-bottom:18px}
+.wrap{overflow-x:auto;background:var(--card);border:1px solid var(--line);border-radius:12px}
+table{border-collapse:collapse;width:100%;min-width:520px}
+th,td{text-align:left;padding:10px 12px;border-bottom:1px solid var(--line);font-size:14px;vertical-align:top}
+th{color:var(--mut);font-weight:600;font-size:12px}
+td.r,th.r{text-align:right;white-space:nowrap}
+tr:last-child td{border-bottom:0}
+.empty{padding:22px;text-align:center;color:var(--mut)}
+.gate{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px 16px;background:linear-gradient(160deg,#0B2A5B,#0B1F3A 60%,#16407F);color:#fff;text-align:center}
+.gate[hidden],#app[hidden]{display:none}
+.gate .box{max-width:380px;width:100%}
+.gate small{letter-spacing:.12em;text-transform:uppercase;color:#BFDDF7;font-size:12px}
+.gate h1{font-size:30px;margin:6px 0 4px}
+.gate p{color:#BFDDF7;font-size:14px;margin:0 0 20px}
+.role{display:block;width:100%;text-align:left;background:rgba(191,221,247,.12);border:1px solid rgba(191,221,247,.35);color:#fff;border-radius:12px;padding:14px 16px;margin-bottom:10px;font-weight:400}
+.role b{display:block;font-size:16px}.role span{font-size:13px;color:#BFDDF7}
+.role:hover{background:rgba(191,221,247,.22)}
+#gmsg{font-size:13px;color:#FFD9A8;min-height:20px;margin-top:6px}
+.top{display:flex;justify-content:space-between;align-items:flex-start;gap:10px;background:var(--acc);color:var(--accfg);border-radius:12px;padding:14px 16px;margin-bottom:18px}
+.top .sub{color:inherit;opacity:.8;margin:0}
+.top button{background:rgba(255,255,255,.18);color:inherit;padding:6px 12px;font-size:13px;font-weight:500}
+@media(max-width:520px){.cards{grid-template-columns:1fr}form{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<section class="gate" id="gate"><div class="box">
+<small>Navy Edition • Portal Kas</small>
+<h1>WEB BENDAHARA</h1>
+<p>Masuk sebagai siapa?</p>
+<button class="role" id="rB"><b>Bendahara</b><span>Akses penuh: catat dan hapus transaksi</span></button>
+<button class="role" id="rA"><b>Anggota</b><span>Lihat saldo dan riwayat kas</span></button>
+<div id="gmsg"></div>
+<p style="font-size:12px;margin-top:14px">Terhubung ke database • Data tersinkron untuk semua anggota.</p>
+</div></section>
+<main id="app" hidden>
+<div class="top"><div><h1 style="margin:0">Web Bendahara</h1>
+<p class="sub" id="peran">Buku kas bersama</p></div><button id="keluar">Keluar</button></div>
+
+<section class="cards">
+<div class="card saldo"><small>Saldo kas</small><b id="saldo">Rp0</b></div>
+<div class="card"><small>Total pemasukan</small><b class="in" id="masuk">Rp0</b></div>
+<div class="card"><small>Total pengeluaran</small><b class="out" id="keluar">Rp0</b></div>
+</section>
+
+<div class="note" id="note" hidden>Anda sedang dalam mode lihat saja. Hanya bendahara (pengelola halaman) yang bisa menambah atau menghapus transaksi.</div>
+
+<form id="form" hidden>
+<h2>Catat transaksi</h2>
+<label>Tanggal<input type="date" id="tgl" required></label>
+<label>Jenis<select id="jenis"><option value="masuk">Pemasukan</option><option value="keluar">Pengeluaran</option></select></label>
+<label>Jumlah (Rp)<input type="number" id="jml" min="1" step="1" inputmode="numeric" required></label>
+<label>Kategori<input id="kat" placeholder="Iuran, konsumsi, dll" maxlength="40"></label>
+<label class="full">Keterangan<input id="ket" placeholder="Contoh: iuran bulan Desember, Pak Budi" maxlength="120"></label>
+<button class="full" id="simpan" type="submit">Simpan</button>
+</form>
+
+<div class="wrap">
+<table>
+<thead><tr><th>Tanggal</th><th>Keterangan</th><th class="r">Pemasukan</th><th class="r">Pengeluaran</th><th></th></tr></thead>
+<tbody id="rows"></tbody>
+</table>
+<div class="empty" id="empty" hidden>Belum ada transaksi.</div>
+<div class="empty" id="status">Memuat data...</div>
+</div>
+</main>
+<script>
+(function(){
+var rp=function(n){return "Rp"+new Intl.NumberFormat("id-ID").format(n)};
+var $=function(id){return document.getElementById(id)};
+var canEdit=false,db=null,items=[];
+$("tgl").value=new Date().toISOString().slice(0,10);
+
+function fmtTgl(s){var p=(s||"").split("-");return p.length===3?p[2]+"/"+p[1]+"/"+p[0]:(s||"")}
+
+function render(){
+  var tb=$("rows");tb.textContent="";
+  var m=0,k=0;
+  items.sort(function(a,b){return (b.tanggal||"").localeCompare(a.tanggal||"")||(b.ts||0)-(a.ts||0)});
+  items.forEach(function(t){
+    var j=Number(t.jumlah)||0;
+    if(t.jenis==="masuk")m+=j;else k+=j;
+    var tr=document.createElement("tr");
+    var c1=document.createElement("td");c1.textContent=fmtTgl(t.tanggal);
+    var c2=document.createElement("td");
+    var b=document.createElement("div");b.textContent=t.ket||"-";c2.appendChild(b);
+    if(t.kategori){var s=document.createElement("small");s.style.color="var(--mut)";s.textContent=t.kategori;c2.appendChild(s)}
+    var c3=document.createElement("td");c3.className="r in";c3.textContent=t.jenis==="masuk"?rp(j):"";
+    var c4=document.createElement("td");c4.className="r out";c4.textContent=t.jenis==="keluar"?rp(j):"";
+    var c5=document.createElement("td");c5.className="r";
+    if(canEdit){
+      var d=document.createElement("button");d.className="del";d.textContent="Hapus";d.setAttribute("aria-label","Hapus transaksi");
+      d.onclick=function(){
+        if(d.dataset.sure!=="1"){d.dataset.sure="1";d.textContent="Yakin?";setTimeout(function(){d.dataset.sure="";d.textContent="Hapus"},3000);return}
+        d.disabled=true;
+        db.collection("transaksi").doc(t.id).delete().catch(function(){d.disabled=false;alert("Gagal menghapus.")});
+      };
+      c5.appendChild(d);
+    }
+    [c1,c2,c3,c4,c5].forEach(function(c){tr.appendChild(c)});
+    tb.appendChild(tr);
+  });
+  $("masuk").textContent=rp(m);$("keluar").textContent=rp(k);$("saldo").textContent=rp(m-k);
+  $("empty").hidden=items.length>0;
+}
+
+function start(){
+  var timer=setTimeout(function(){$("status").textContent="Data belum termuat. Coba muat ulang halaman."},10000);
+  db.collection("transaksi").onSnapshot(function(snap){
+    clearTimeout(timer);$("status").hidden=true;
+    items=snap.docs.map(function(d){var x=d.data()||{};x.id=d.id;return x});
+    render();
+  },function(){clearTimeout(timer);$("status").textContent="Tidak bisa membaca data. Pastikan Anda sudah masuk (login)."});
+}
+
+$("form").addEventListener("submit",function(e){
+  e.preventDefault();
+  if(!db||!canEdit)return;
+  var j=parseInt($("jml").value,10);
+  if(!j||j<1)return;
+  var btn=$("simpan");btn.disabled=true;
+  db.collection("transaksi").add({
+    tanggal:$("tgl").value,jenis:$("jenis").value,jumlah:j,
+    kategori:$("kat").value.trim(),ket:$("ket").value.trim(),ts:Date.now()
+  }).then(function(){$("jml").value="";$("ket").value="";$("kat").value=""})
+    .catch(function(){alert("Gagal menyimpan. Anda mungkin tidak punya izin menulis.")})
+    .then(function(){btn.disabled=false});
+});
+
+if(window.claude&&window.claude.use){
+  Promise.all([window.claude.use("db"),window.claude.use("user")]).then(function(r){
+    db=r[0];var user=r[1];
+    if(!db){$("status").textContent="Database tidak tersedia. Masuk (login) ke Claude untuk melihat data.";return}
+    Promise.resolve(user&&user.canEdit?user.canEdit():false).then(function(v){
+      var isEd=!!v;
+      function masuk(ed){
+        canEdit=ed;
+        $("gate").hidden=true;$("app").hidden=false;
+        $("form").hidden=!canEdit;$("note").hidden=canEdit;
+        $("peran").textContent=canEdit?"Masuk sebagai Bendahara":"Masuk sebagai Anggota (lihat saja)";
+        render();
+      }
+      $("rA").onclick=function(){masuk(false)};
+      $("rB").onclick=function(){
+        if(isEd)masuk(true);
+        else $("gmsg").textContent="Akun Anda belum punya akses Editor. Minta pemilik halaman menjadikan Anda Editor, atau masuk sebagai Anggota.";
+      };
+      $("keluar").onclick=function(){canEdit=false;$("app").hidden=true;$("gate").hidden=false;$("gmsg").textContent=""};
+    });
+    start();
+  }).catch(function(){$("status").textContent="Gagal memuat database."});
+}else{$("status").textContent="Halaman ini perlu dibuka lewat claude.ai."}
+})();
+</script>
+</body>
+</html>
